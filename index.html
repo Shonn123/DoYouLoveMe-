@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My First Website</title>
+    <style>
+        :root{--fg:#fff;--bg:#000}
+        html,body,#stage{height:100%;}
+        body{
+            margin:0;
+            background:var(--bg);
+            color:var(--fg);
+            font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+        }
+        /* rotating glowing red edges (circle-like rotation) */
+        body::before{
+            content:"";position:fixed;inset:-30% ;pointer-events:none;z-index:2;transform-origin:center center;
+            background: conic-gradient(from 0deg at 50% 50%, rgba(255,40,40,0.22), rgba(255,10,10,0.12) 25%, transparent 40%);
+            mix-blend-mode:screen;opacity:0.95;filter:blur(36px) saturate(1.1);
+            transform: rotate(0deg);
+            animation:spinEdges 8s linear infinite;
+        }
+        @keyframes spinEdges{to{transform:rotate(360deg)}}
+        #stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+        .card{position:relative;z-index:5;text-align:center}
+        h1.question{font-size:2.2rem;margin:0 0 1rem}
+        .controls{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+        .controls button,
+        .share-row button{padding:.7rem 1.1rem;border-radius:999px;border:0;background:#111;color:var(--fg);cursor:pointer;font-size:1rem;box-shadow:0 5px 18px rgba(0,0,0,.55);transition:transform .18s ease,background .18s ease}
+        .controls button:hover,
+        .share-row button:hover{transform:translateY(-1px);background:#222}
+        .controls button#no{background:#222}
+        .share-row{display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+        .share-row button{min-width:150px}
+        .share-link-box{margin-top:0.9rem;color:#fff;font-size:0.95rem;line-height:1.4;text-align:center;word-break:break-all;max-width:480px;padding:.85rem 1rem;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)}
+
+        /* Link + heart */
+        .iloveyou{
+            position:absolute;z-index:6;left:50%;top:65%;transform:translate(-50%,-50%);
+            display:inline-flex;align-items:center;gap:.6rem;color:#111;text-decoration:none;
+            font-size:1.05rem;padding:.6rem .9rem;border-radius:999px;background:linear-gradient(180deg,#fff 0%, #f1f3f4 60%);
+            box-shadow:0 6px 18px rgba(16,24,40,0.25), inset 0 1px 0 rgba(255,255,255,0.6);
+            border:1px solid rgba(0,0,0,0.08);font-weight:600;letter-spacing:0.2px;
+            transition:transform .28s cubic-bezier(.2,.9,.3,1), left .6s ease, top .6s ease, font-size .28s ease;
+            user-select:none;pointer-events:auto;backdrop-filter:blur(6px)
+        }
+        .iloveyou:active{transform:scale(.98)}
+        .chrome-icon{width:22px;height:22px;border-radius:50%;display:inline-block;flex:0 0 22px}
+        .chrome-icon svg{display:block;width:100%;height:100%}
+        .heart{width:28px;height:28px;display:block}
+        .pulse{transform-origin:center;animation:beat 900ms infinite}
+        @keyframes beat{0%{transform:scale(1)}14%{transform:scale(.9)}28%{transform:scale(1.12)}42%{transform:scale(1)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+        /* Big state */
+        .big{font-size:4.4rem;padding:1.2rem;border-radius:18px}
+
+        /* subtle responsive */
+        @media (max-width:420px){.big{font-size:2.4rem}}
+
+        /* Canvas (fireworks) */
+        canvas#fx{position:absolute;inset:0;z-index:1;pointer-events:none}
+    </style>
+</head>
+<body>
+    <div id="stage">
+        <canvas id="fx" aria-hidden="true"></canvas>
+
+        <div class="card" id="card">
+            <h1 class="question">Do you love me?</h1>
+            <!-- inline meme image will show when Yes is clicked -->
+            <div class="controls">
+                <button id="yes">Yes</button>
+                <button id="no">No</button>
+            </div>
+            <div class="share-row">
+                <button id="copyShare">Copy share link</button>
+                <button id="openShare">Open share link</button>
+            </div>
+            <div class="share-link-box" id="shareLinkBox">Share this page with your friend: https://example.com/loveyou</div>
+            <div style="height:10px;margin-top:10px"></div>
+            <div id="thanks" style="display:none;position:relative;margin-top:14px;color:#ff6b6b;font-size:1.8rem;font-weight:700;">thank youu</div>
+        </div>
+
+        <a href="https://example.com" target="_blank" rel="noreferrer" id="loveLink" class="iloveyou" aria-label="Do you really love me">
+            <span class="chrome-icon" aria-hidden="true">
+                <svg viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" role="img">
+                    <circle cx="6" cy="8" r="4" fill="#ea4335"/>
+                    <circle cx="16" cy="8" r="4" fill="#fbbc05"/>
+                    <circle cx="11" cy="15" r="4" fill="#34a853"/>
+                    <circle cx="11" cy="11" r="2.2" fill="#4285f4"/>
+                </svg>
+            </span>
+            <span id="linkText">Do you really love me?</span>
+            <svg class="heart pulse" viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path id="heartPath" fill="#ff2d55" d="M23.6 0c-2.7 0-5 1.6-6.1 3.9C16.4 1.6 14.1 0 11.4 0 5.1 0 0 5.2 0 11.7 0 20.1 16 29.6 16 29.6s16-9.5 16-17.9C32 5.2 26.9 0 20.6 0z"/>
+            </svg>
+        </a>
+    </div>
+
+    <script>
+        // DOM refs
+        const yesBtn = document.getElementById('yes');
+        const noBtn = document.getElementById('no');
+        const copyShareBtn = document.getElementById('copyShare');
+        const openShareBtn = document.getElementById('openShare');
+        const shareLinkBox = document.getElementById('shareLinkBox');
+        const link = document.getElementById('loveLink');
+        const linkText = document.getElementById('linkText');
+        const stage = document.getElementById('stage');
+
+        // Helper: random integer in range
+        const rand = (min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+
+        // WebAudio helpers: background music and firework sound
+        let audioCtx, bgGain, bgInterval, memeLoop;
+        const customShareUrl = 'https://example.com/loveyou';
+
+        function ensureAudio(){
+            if(!audioCtx){
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, time=0.0, dur=0.18, type='sine', vol=0.12){
+            ensureAudio();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq;
+            g.gain.setValueAtTime(vol, audioCtx.currentTime + time);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + time + dur);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + time);
+            osc.stop(audioCtx.currentTime + time + dur + 0.02);
+        }
+
+        function startBackgroundMusic(){
+            ensureAudio();
+            if(bgGain) return; // already started
+            bgGain = audioCtx.createGain(); bgGain.gain.value = 0.06; bgGain.connect(audioCtx.destination);
+            // a slow pad using two oscillators
+            const o1 = audioCtx.createOscillator(); o1.type='sine'; o1.frequency.value=110;
+            const o2 = audioCtx.createOscillator(); o2.type='triangle'; o2.frequency.value=220;
+            const mix = audioCtx.createGain(); mix.gain.value = 0.6;
+            o1.connect(mix); o2.connect(mix); mix.connect(bgGain);
+            o1.start(); o2.start();
+            // gentle arpeggio/lead loop
+            let idx=0;
+            bgInterval = setInterval(()=>{
+                const chord = [220, 277.18, 329.63, 392];
+                playTone(chord[idx % chord.length], 0, 0.4, 'sine', 0.08);
+                idx++;
+            }, 450);
+            // subtle visual intensity change when music starts
+            document.body.style.setProperty('--bg', '#000');
+        }
+
+        // Attempt to start background music immediately; browsers may suspend audio until user gesture.
+        try{ startBackgroundMusic(); }catch(e){ /* will be resumed on gesture */ }
+        // If audioCtx is suspended due to autoplay policy, resume on first user gesture
+        document.addEventListener('click', function resumeAudioOnce(){
+            if(!audioCtx) startBackgroundMusic();
+            if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            document.removeEventListener('click', resumeAudioOnce);
+        });
+
+        // fireworks sound effect (plays once per explosion)
+        function playFireworkSound(){
+            ensureAudio();
+            const dur = 0.25;
+            const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for(let i=0;i<data.length;i++) data[i] = (Math.random()*2-1) * (1 - i/data.length);
+            const src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+            const bp = audioCtx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 1200 + Math.random()*1000;
+            const g = audioCtx.createGain(); g.gain.setValueAtTime(0.6, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+            src.start(); src.stop(audioCtx.currentTime + dur + 0.02);
+        }
+
+        // Move and enlarge the link repeatedly
+        let jitterInterval;
+        function startBigDance(){
+            link.classList.add('big');
+            // keep the chrome-style label stable
+            // make position absolute inside stage
+            link.style.position = 'absolute';
+            // every 700ms move to a random position and scale randomly
+            jitterInterval = setInterval(()=>{
+                const sw = stage.clientWidth - link.clientWidth;
+                const sh = stage.clientHeight - link.clientHeight;
+                const left = rand(0, Math.max(0, sw));
+                const top = rand(0, Math.max(0, sh));
+                const scale = (rand(110,300))/100; // 1.1 - 3.0
+                link.style.left = left + 'px';
+                link.style.top = top + 'px';
+                link.style.transform = `translate(0,0) scale(${scale})`;
+            }, 700);
+        }
+
+        // Stop the dance (not used now but handy)
+        function stopBigDance(){
+            clearInterval(jitterInterval);
+            jitterInterval = null;
+            link.classList.remove('big');
+            link.style.transform = '';
+            link.style.left = '';
+            link.style.top = '';
+            link.style.position = '';
+            linkText.textContent = 'Iloveyou';
+        }
+
+        // No button: playful dodge
+        noBtn.addEventListener('mouseenter', ()=>{
+            // teleport the No button to a random offset
+            noBtn.style.transform = `translate(${rand(-120,120)}px, ${rand(-60,60)}px)`;
+        });
+        noBtn.addEventListener('click', ()=>{
+            noBtn.style.transform = 'translate(0,0)';
+        });
+
+        // When Yes clicked: enable heart-shaped first explosion and start audio/visuals
+        let heartNextExplosion = false;
+        const thanksEl = document.getElementById('thanks');
+        function showThankYou(){
+            // hide the moving link UI and show a thank-you message
+            try{ link.style.display = 'none'; }catch(e){}
+            thanksEl.style.display = 'block';
+            thanksEl.style.opacity = 0; let o=0; const f = setInterval(()=>{ o+=0.08; thanksEl.style.opacity = o; if(o>=1) clearInterval(f); },40);
+        }
+
+        yesBtn.addEventListener('click', ()=>{
+            // start fireworks
+            startFireworks();
+            // do not start big UI; instead hide it and show thank you
+            showThankYou();
+            // start background music (attempt/resume)
+            try{ startBackgroundMusic(); }catch(e){}
+            // mark next explosion to be a large heart shape
+            heartNextExplosion = true;
+            // optional: make the question change
+            document.querySelector('.question').textContent = 'You clicked Yes 💖';
+        });
+
+        copyShareBtn.addEventListener('click', async ()=>{
+            try{
+                await navigator.clipboard.writeText(customShareUrl);
+                copyShareBtn.textContent = 'Copied!';
+                setTimeout(()=>{copyShareBtn.textContent = 'Copy share link';}, 2000);
+            }catch(err){
+                alert('Copy failed. Your link is: ' + customShareUrl);
+            }
+        });
+
+        openShareBtn.addEventListener('click', ()=>{
+            window.open(customShareUrl, '_blank');
+        });
+
+        // Simple canvas fireworks implementation (improved visuals)
+        const canvas = document.getElementById('fx');
+        const ctx = canvas.getContext('2d');
+        let W, H; function resize(){W=canvas.width=stage.clientWidth;H=canvas.height=stage.clientHeight}
+        window.addEventListener('resize', resize); resize();
+
+        let particles=[], rockets=[], running=false;
+
+        function startFireworks(){
+            if(running) return; running=true; canvas.style.zIndex=1;
+            loop(); // start animation
+            // spawn rockets periodically
+            fireworksTimer = setInterval(()=>{
+                spawnRocket(rand(50, W-50));
+            }, 400);
+        }
+
+        function spawnRocket(x){
+            rockets.push({x:x,y:H, vx:(Math.random()-0.5)*2, vy:-rand(6,9), life:rand(60,100)});
+        }
+
+        function loop(){
+            // trails: draw translucent overlay
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle='rgba(0,0,0,0.22)';
+            ctx.fillRect(0,0,W,H);
+            ctx.globalCompositeOperation = 'lighter';
+
+            // rockets
+            for(let i=rockets.length-1;i>=0;i--){
+                const r=rockets[i];
+                r.x += r.vx; r.y += r.vy; r.vy += 0.12; r.life--;
+                ctx.fillStyle='rgba(255,255,255,0.9)';
+                ctx.fillRect(r.x,r.y,2,4);
+                if(r.vy>0 || r.life<0){ // explode
+                    explode(r.x, r.y);
+                    rockets.splice(i,1);
+                }
+            }
+
+            // particles
+            for(let i=particles.length-1;i>=0;i--){
+                const p=particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.02; p.life--;
+                const alpha = Math.max(0, p.life/ p.totalLife);
+                const r = p.r || 2;
+                ctx.save();
+                ctx.fillStyle = `rgba(${p.color.r},${p.color.g},${p.color.b},${Math.min(alpha,0.95)})`;
+                ctx.shadowColor = `rgba(${p.color.r},${p.color.g},${p.color.b},${Math.min(alpha,0.9)})`;
+                ctx.shadowBlur = Math.min(40, r*6);
+                ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
+                ctx.restore();
+                if(p.life<=0){ particles.splice(i,1); }
+            }
+
+            // continue
+            if(running) requestAnimationFrame(loop);
+        }
+
+        function explode(x,y){
+            // If flagged, produce a large heart-shaped explosion first
+            if(typeof heartNextExplosion !== 'undefined' && heartNextExplosion){
+                heartNextExplosion = false;
+                const samples = 220;
+                const scale = Math.max(6, Math.min(12, Math.floor(Math.min(W,H)/80)));
+                const col = randomColor();
+                for(let i=0;i<samples;i++){
+                    const t = (i/samples) * Math.PI * 2;
+                    // heart parametric curve
+                    const hx = 16 * Math.pow(Math.sin(t),3);
+                    const hy = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                    const px = x + hx * scale;
+                    const py = y - hy * scale;
+                    const vx = (hx/16) * (Math.random()*6 + 2);
+                    const vy = (-hy/16) * (Math.random()*6 + 2);
+                    const life = rand(80,160);
+                    particles.push({x:px,y:py,vx:vx,vy:vy,life:life,totalLife:life,color:col});
+                }
+                try{ playFireworkSound(); }catch(e){}
+                return;
+            }
+
+                const count = rand(30,70);
+                for(let i=0;i<count;i++){
+                    const speed = Math.random()*4 + 1;
+                    const angle = Math.random()*Math.PI*2;
+                    const vx = Math.cos(angle)*speed;
+                    const vy = Math.sin(angle)*speed;
+                    const col = randomColor();
+                    const life = rand(40,110);
+                    const r = rand(2,6);
+                    particles.push({x,y,vx,vy,life,totalLife:life,color:col,r:r});
+                }
+            // play a firework sound when it explodes
+            try{ playFireworkSound(); }catch(e){}
+        }
+
+        function randomColor(){
+            const palettes = [[255,80,80],[255,200,60],[80,200,255],[200,100,255],[255,120,200]];
+            return palettes[rand(0,palettes.length-1)];
+        }
+
+        // stop fireworks on double-click anywhere
+        stage.addEventListener('dblclick', ()=>{
+            running=false; clearInterval(fireworksTimer);
+        });
+    </script>
+</body>
+</html>
